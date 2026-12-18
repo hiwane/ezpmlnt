@@ -18,34 +18,35 @@ usage()
 EOF
 }
 
-OPT=
-OPTION="-i"
-COMMENT='s|//.*||'
-PATTERN="<\(font\|dir\|tt\)[ >]"
-while getopts Hc: OPT
+OPTION="-i -E"
+PATTERN='<(acronym|applet|basefont|big|center|dir|font|frame|frameset|isindex|keygen|listing|marquee|menuitem|multicol|nextid|nobr|noembed|noframes|param|plaintext|rb|rtc|spacer|strike|tt|xmp)([[:space:]/>]|$)'
+
+while getopts hH OPT
 do
-	case $OPT in
-	H) OPTION="${OPTION} -${OPT}" ;;
-	c) COMMENT="$OPT" ;;
-	h)
-		usage
-		exit 1;;
-	\?)
-		usage "invalid option"
-		exit 1 ;;
-	esac
+    case $OPT in
+    H) OPTION="${OPTION} -H" ;;
+    h)
+        usage
+        exit 0 ;;
+    \?)
+        usage "invalid option"
+        exit 1 ;;
+    esac
 done
-shift `expr $OPTIND - 1`
+shift $((OPTIND - 1))
 
 if [ $# -eq 0 ]; then
-	usage "no target files"
-	exit 1
+    usage "no target files"
+    exit 1
 fi
 
-if grep ${OPTION} "${PATTERN}" "$@" | sed "${COMMENT}" | grep ${OPTION} "${PATTERN}"; then
-	exit 1
-fi
-exit 0
+grep ${OPTION} -- "${PATTERN}" "$@"
+case $? in
+    0) exit 1 ;;
+    1) exit 0 ;;
+    *) exit 2 ;;
+esac
+
 
 # EOF
 
