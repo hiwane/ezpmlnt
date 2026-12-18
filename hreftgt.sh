@@ -1,4 +1,6 @@
 #!/bin/sh
+# href で target に続くのは blank だよね
+
 
 usage()
 {
